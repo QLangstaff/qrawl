@@ -122,6 +122,22 @@ pub(super) fn check_consent_interstitial(
     }
 }
 
+/// Reject a response Cloudflare marks as a challenge it served in place of
+/// the page: `cf-mitigated: challenge`, which a 403 carries when the site's
+/// bot rules ask the client to run its JavaScript.
+pub(super) fn check_challenge_header(
+    headers: &reqwest::header::HeaderMap,
+) -> Result<(), QrawlError> {
+    let is_challenge = headers
+        .get("cf-mitigated")
+        .is_some_and(|value| value.as_bytes().eq_ignore_ascii_case(b"challenge"));
+    if is_challenge {
+        Err(QrawlError::BotChallenge("cf-mitigated: challenge"))
+    } else {
+        Ok(())
+    }
+}
+
 /// Reject a non-2xx status.
 pub(super) fn check_status(status_code: reqwest::StatusCode) -> Result<(), QrawlError> {
     if status_code.is_success() {

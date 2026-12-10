@@ -1,7 +1,9 @@
 use super::client::build_client_for_profile;
 use super::headers::headers_for_profile;
 use super::types::FetchProfile;
-use super::utils::{check_consent_interstitial, check_status, validate_response};
+use super::utils::{
+    check_challenge_header, check_consent_interstitial, check_status, validate_response,
+};
 use crate::errors::QrawlError;
 use crate::types::{CanonicalUrl, FetchStrategy};
 use dashmap::DashMap;
@@ -238,7 +240,7 @@ async fn send(
             headers.insert(reqwest::header::REFERER, value);
         }
     }
-    client_for_profile(profile)?
+    let response = client_for_profile(profile)?
         .get(url)
         .headers(headers)
         .timeout(timeout)
@@ -253,5 +255,7 @@ async fn send(
                 None if error.is_redirect() => QrawlError::TooManyRedirects(url.to_string()),
                 None => QrawlError::Request(error.to_string()),
             }
-        })
+        })?;
+    check_challenge_header(response.headers())?;
+    Ok(response)
 }

@@ -7,7 +7,7 @@ use crate::tools::fetch::strategies::{
     acquire_host_permit, attempt_order, HOST_SEMAPHORES, PER_HOST_CONCURRENCY,
 };
 use crate::tools::fetch::types::FetchProfile;
-use crate::tools::fetch::utils::{is_url_allowed, validate_response};
+use crate::tools::fetch::utils::{check_challenge_header, is_url_allowed, validate_response};
 use crate::types::{
     CanonicalDomain, CanonicalUrl, Context, SocialKind, SocialParts, SocialPlatform,
 };
@@ -89,6 +89,26 @@ fn is_suspicious_reddit_js_challenge() {
         error,
         crate::errors::QrawlError::BotChallenge("name=\"js_challenge\"")
     );
+}
+
+#[test]
+fn a_cloudflare_mitigated_challenge_is_a_bot_challenge() {
+    let mut headers = reqwest::header::HeaderMap::new();
+    headers.insert("cf-mitigated", "challenge".parse().unwrap());
+    assert_eq!(
+        check_challenge_header(&headers),
+        Err(crate::errors::QrawlError::BotChallenge(
+            "cf-mitigated: challenge"
+        ))
+    );
+}
+
+#[test]
+fn a_cloudflare_response_without_cf_mitigated_is_not_a_challenge() {
+    let mut headers = reqwest::header::HeaderMap::new();
+    headers.insert("server", "cloudflare".parse().unwrap());
+    assert!(!headers.is_empty());
+    assert_eq!(check_challenge_header(&headers), Ok(()));
 }
 
 #[test]
