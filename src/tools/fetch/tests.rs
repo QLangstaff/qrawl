@@ -80,6 +80,18 @@ fn is_suspicious_perimeter_x_challenge() {
 }
 
 #[test]
+fn is_suspicious_reddit_js_challenge() {
+    let html = padded_html(
+        r#"<form hidden="" method="GET" action="/r/a/comments/b/c/"><input type="hidden" name="js_challenge" value="1"></form>"#,
+    );
+    let error = validate_response(StatusCode::OK, &html).unwrap_err();
+    assert_eq!(
+        error,
+        crate::errors::QrawlError::BotChallenge("name=\"js_challenge\"")
+    );
+}
+
+#[test]
 fn a_page_that_loads_the_perimeterx_sensor_is_not_a_challenge() {
     let html =
         padded_html(r#"<script src="https://client.perimeterx.net/PX123/main.min.js"></script>"#);

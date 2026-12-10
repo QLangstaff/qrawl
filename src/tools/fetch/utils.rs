@@ -40,7 +40,7 @@ const MIN_BODY_LEN: usize = 500;
 /// Bot-challenge markers: strings a 200-OK *soft* block carries in its
 /// challenge markup. A vendor's name alone (`perimeterx`) isn't one — its
 /// sensor script loads on ordinary pages.
-const SUSPICIOUS_PATTERNS: [&str; 8] = [
+const SUSPICIOUS_PATTERNS: [&str; 9] = [
     "verify you are a human",
     "please complete the captcha",
     "solve this captcha",
@@ -49,6 +49,9 @@ const SUSPICIOUS_PATTERNS: [&str; 8] = [
     "cf-captcha-container",
     "px-captcha",
     "blocked by cloudflare",
+    // Reddit answers a post with a 200-OK page holding only its logo and a
+    // hidden form that a script submits with this field (seen 2026-12-10).
+    "name=\"js_challenge\"",
 ];
 
 /// Validate that an HTTP response carries scrapable HTML.
