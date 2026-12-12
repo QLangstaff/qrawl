@@ -15,6 +15,9 @@ pub(crate) enum Reply {
     /// A redirect that sets a cookie, the way a consent wall does.
     RedirectWithCookie(String, &'static str),
     NotFound,
+    /// The 403 Cloudflare serves in place of the page when its bot rules ask
+    /// the client to run its JavaScript.
+    CloudflareChallenge,
 }
 
 /// What a request told the site: its path and query, and the cookie it sent.
@@ -77,6 +80,7 @@ impl TestSite {
                                 "HTTP/1.1 302 Found\r\nLocation: {location}\r\nSet-Cookie: {cookie}\r\nContent-Length: 0\r\nConnection: close\r\n\r\n"
                             ),
                             Reply::NotFound => "HTTP/1.1 404 Not Found\r\nContent-Length: 0\r\nConnection: close\r\n\r\n".to_string(),
+                            Reply::CloudflareChallenge => "HTTP/1.1 403 Forbidden\r\ncf-mitigated: challenge\r\nContent-Length: 0\r\nConnection: close\r\n\r\n".to_string(),
                         };
                         let _ = socket.write_all(response.as_bytes()).await;
                     });

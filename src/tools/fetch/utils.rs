@@ -50,7 +50,7 @@ const SUSPICIOUS_PATTERNS: [&str; 9] = [
     "px-captcha",
     "blocked by cloudflare",
     // Reddit answers a post with a 200-OK page holding only its logo and a
-    // hidden form that a script submits with this field (seen 2026-12-10).
+    // hidden form that a script submits with this field.
     "name=\"js_challenge\"",
 ];
 
@@ -117,22 +117,6 @@ pub(super) fn check_consent_interstitial(
         .any(|marker| served.path().contains(marker) && !requested_path.contains(marker));
     if is_interstitial {
         Err(QrawlError::ConsentInterstitial(served.to_string()))
-    } else {
-        Ok(())
-    }
-}
-
-/// Reject a response Cloudflare marks as a challenge it served in place of
-/// the page: `cf-mitigated: challenge`, which a 403 carries when the site's
-/// bot rules ask the client to run its JavaScript.
-pub(super) fn check_challenge_header(
-    headers: &reqwest::header::HeaderMap,
-) -> Result<(), QrawlError> {
-    let is_challenge = headers
-        .get("cf-mitigated")
-        .is_some_and(|value| value.as_bytes().eq_ignore_ascii_case(b"challenge"));
-    if is_challenge {
-        Err(QrawlError::BotChallenge("cf-mitigated: challenge"))
     } else {
         Ok(())
     }

@@ -1,9 +1,7 @@
 use super::client::build_client_for_profile;
 use super::headers::headers_for_profile;
 use super::types::FetchProfile;
-use super::utils::{
-    check_challenge_header, check_consent_interstitial, check_status, validate_response,
-};
+use super::utils::{check_consent_interstitial, check_status, validate_response};
 use crate::errors::QrawlError;
 use crate::types::{CanonicalUrl, FetchStrategy};
 use dashmap::DashMap;
@@ -256,6 +254,14 @@ async fn send(
                 None => QrawlError::Request(error.to_string()),
             }
         })?;
-    check_challenge_header(response.headers())?;
+    // Cloudflare marks a challenge it served in place of the page, which a
+    // bare status would report as an ordinary 403.
+    let is_cloudflare_challenge = response
+        .headers()
+        .get("cf-mitigated")
+        .is_some_and(|value| value.as_bytes().eq_ignore_ascii_case(b"challenge"));
+    if is_cloudflare_challenge {
+        return Err(QrawlError::BotChallenge("cf-mitigated: challenge"));
+    }
     Ok(response)
 }
