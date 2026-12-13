@@ -40,7 +40,7 @@ const MIN_BODY_LEN: usize = 500;
 /// Bot-challenge markers: strings a 200-OK *soft* block carries in its
 /// challenge markup. A vendor's name alone (`perimeterx`) isn't one — its
 /// sensor script loads on ordinary pages.
-const SUSPICIOUS_PATTERNS: [&str; 9] = [
+const BOT_CHALLENGES: [&str; 9] = [
     "verify you are a human",
     "please complete the captcha",
     "solve this captcha",
@@ -64,9 +64,9 @@ const SUSPICIOUS_PATTERNS: [&str; 9] = [
 /// - a non-2xx status — the deterministic signal for auth / rate blocks, 404s and
 ///   5xx; the Auto cascade uses this to fall through to the next profile;
 /// - a body too short to be a page, or missing `<html>` / `<!doctype>` markers;
-/// - a body carrying a bot-challenge marker (Cloudflare / PerimeterX / a captcha
-///   wall), so a 200-OK *soft* block is caught and the cascade retries. These
-///   markers are challenge-specific, so they don't fire on ordinary page text.
+/// - a body carrying a bot-challenge marker, so a 200-OK *soft* block is caught
+///   and the cascade retries. These markers are challenge-specific, so they
+///   don't fire on ordinary page text.
 ///
 /// It does **not** sniff for "forbidden" / "access denied" words: those appear in
 /// legitimate page content, and a real auth block comes with a 401/403 status,
@@ -83,7 +83,7 @@ pub(super) fn validate_response(
     if !lower.contains("<html") && !lower.contains("<!doctype") {
         return Err(QrawlError::NotHtml("missing HTML markers"));
     }
-    if let Some(pattern) = SUSPICIOUS_PATTERNS
+    if let Some(pattern) = BOT_CHALLENGES
         .iter()
         .find(|pattern| lower.contains(**pattern))
     {

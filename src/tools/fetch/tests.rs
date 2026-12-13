@@ -61,23 +61,24 @@ fn ios_has_safari_headers() {
 fn is_suspicious_cloudflare_challenge() {
     let html = padded_html("Checking your browser before accessing... cf-browser-verification");
     let error = validate_response(StatusCode::OK, &html).unwrap_err();
-    assert!(error.to_string().contains("suspicious"));
-    assert!(error.to_string().contains("cf-browser-verification"));
+    assert_eq!(error, QrawlError::BotChallenge("cf-browser-verification"));
 }
 
 #[test]
 fn is_suspicious_cloudflare_captcha() {
     let html = padded_html("Please complete the captcha to continue. cf-captcha-container");
     let error = validate_response(StatusCode::OK, &html).unwrap_err();
-    assert!(error.to_string().contains("suspicious"));
-    assert!(error.to_string().contains("please complete the captcha"));
+    assert_eq!(
+        error,
+        QrawlError::BotChallenge("please complete the captcha")
+    );
 }
 
 #[test]
 fn is_suspicious_perimeter_x_challenge() {
     let html = padded_html(r#"<div id="px-captcha"></div>"#);
     let error = validate_response(StatusCode::OK, &html).unwrap_err();
-    assert_eq!(error, crate::errors::QrawlError::BotChallenge("px-captcha"));
+    assert_eq!(error, QrawlError::BotChallenge("px-captcha"));
 }
 
 #[test]
@@ -86,10 +87,7 @@ fn is_suspicious_reddit_js_challenge() {
         r#"<form hidden="" method="GET" action="/r/a/comments/b/c/"><input type="hidden" name="js_challenge" value="1"></form>"#,
     );
     let error = validate_response(StatusCode::OK, &html).unwrap_err();
-    assert_eq!(
-        error,
-        crate::errors::QrawlError::BotChallenge("name=\"js_challenge\"")
-    );
+    assert_eq!(error, QrawlError::BotChallenge("name=\"js_challenge\""));
 }
 
 #[tokio::test]
@@ -121,8 +119,7 @@ fn a_page_that_loads_the_perimeterx_sensor_is_not_a_challenge() {
 fn is_suspicious_generic_captcha() {
     let html = padded_html("Please solve this captcha to verify you are a human");
     let error = validate_response(StatusCode::OK, &html).unwrap_err();
-    assert!(error.to_string().contains("suspicious"));
-    assert!(error.to_string().contains("verify you are a human"));
+    assert_eq!(error, QrawlError::BotChallenge("verify you are a human"));
 }
 
 #[test]
@@ -510,7 +507,7 @@ async fn fetch_refuses_what_is_not_an_http_url_before_any_request() {
     for url in ["not a url", "mailto:a@b.com", "example.com"] {
         assert_eq!(
             crate::tools::fetch::fetch_auto(url).await.unwrap_err(),
-            crate::errors::QrawlError::InvalidUrl(url.to_string())
+            QrawlError::InvalidUrl(url.to_string())
         );
     }
 }

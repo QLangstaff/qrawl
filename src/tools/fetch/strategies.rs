@@ -259,7 +259,7 @@ async fn send(
     let is_cloudflare_challenge = response
         .headers()
         .get("cf-mitigated")
-        .is_some_and(|value| value.as_bytes().eq_ignore_ascii_case(b"challenge"));
+        .is_some_and(|value| value == "challenge");
     if is_cloudflare_challenge {
         return Err(QrawlError::BotChallenge("cf-mitigated: challenge"));
     }

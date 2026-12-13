@@ -25,8 +25,8 @@ pub enum QrawlError {
     /// The URL redirects more times than a browser would follow.
     #[error("too many redirects: {0}")]
     TooManyRedirects(String),
-    /// The body is a bot challenge; the marker found.
-    #[error("suspicious content - {0}")]
+    /// The response is a bot challenge; the marker found in its body or headers.
+    #[error("bot challenge: {0}")]
     BotChallenge(&'static str),
     /// A redirect led to a consent interstitial, not the page; the address
     /// that served it.
