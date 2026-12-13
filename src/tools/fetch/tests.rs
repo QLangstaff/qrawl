@@ -58,14 +58,14 @@ fn ios_has_safari_headers() {
 }
 
 #[test]
-fn a_cloudflare_browser_verification_page_is_a_bot_challenge() {
+fn validate_response_cf_browser_verification() {
     let html = padded_html("Checking your browser before accessing... cf-browser-verification");
     let error = validate_response(StatusCode::OK, &html).unwrap_err();
     assert_eq!(error, QrawlError::BotChallenge("cf-browser-verification"));
 }
 
 #[test]
-fn a_cloudflare_captcha_page_is_a_bot_challenge() {
+fn validate_response_please_complete_the_captcha() {
     let html = padded_html("Please complete the captcha to continue. cf-captcha-container");
     let error = validate_response(StatusCode::OK, &html).unwrap_err();
     assert_eq!(
@@ -75,14 +75,14 @@ fn a_cloudflare_captcha_page_is_a_bot_challenge() {
 }
 
 #[test]
-fn a_perimeterx_captcha_page_is_a_bot_challenge() {
+fn validate_response_px_captcha() {
     let html = padded_html(r#"<div id="px-captcha"></div>"#);
     let error = validate_response(StatusCode::OK, &html).unwrap_err();
     assert_eq!(error, QrawlError::BotChallenge("px-captcha"));
 }
 
 #[test]
-fn a_reddit_js_challenge_page_is_a_bot_challenge() {
+fn validate_response_js_challenge_field() {
     let html = padded_html(
         r#"<form hidden="" method="GET" action="/r/a/comments/b/c/"><input type="hidden" name="js_challenge" value="1"></form>"#,
     );
@@ -91,7 +91,7 @@ fn a_reddit_js_challenge_page_is_a_bot_challenge() {
 }
 
 #[tokio::test]
-async fn a_cloudflare_challenge_is_a_bot_challenge_under_every_profile() {
+async fn fetch_strategy_cf_mitigated_challenge() {
     let site = TestSite::serve(|_path| Reply::CloudflareChallenge).await;
 
     let error = Context::auto()
@@ -109,14 +109,14 @@ async fn a_cloudflare_challenge_is_a_bot_challenge_under_every_profile() {
 }
 
 #[test]
-fn a_page_that_loads_the_perimeterx_sensor_is_not_a_challenge() {
+fn validate_response_perimeterx_sensor_script() {
     let html =
         padded_html(r#"<script src="https://client.perimeterx.net/PX123/main.min.js"></script>"#);
     assert!(validate_response(StatusCode::OK, &html).is_ok());
 }
 
 #[test]
-fn a_captcha_page_is_a_bot_challenge() {
+fn validate_response_verify_you_are_a_human() {
     let html = padded_html("Please solve this captcha to verify you are a human");
     let error = validate_response(StatusCode::OK, &html).unwrap_err();
     assert_eq!(error, QrawlError::BotChallenge("verify you are a human"));
