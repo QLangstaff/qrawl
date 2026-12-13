@@ -58,14 +58,14 @@ fn ios_has_safari_headers() {
 }
 
 #[test]
-fn is_suspicious_cloudflare_challenge() {
+fn a_cloudflare_browser_verification_page_is_a_bot_challenge() {
     let html = padded_html("Checking your browser before accessing... cf-browser-verification");
     let error = validate_response(StatusCode::OK, &html).unwrap_err();
     assert_eq!(error, QrawlError::BotChallenge("cf-browser-verification"));
 }
 
 #[test]
-fn is_suspicious_cloudflare_captcha() {
+fn a_cloudflare_captcha_page_is_a_bot_challenge() {
     let html = padded_html("Please complete the captcha to continue. cf-captcha-container");
     let error = validate_response(StatusCode::OK, &html).unwrap_err();
     assert_eq!(
@@ -75,14 +75,14 @@ fn is_suspicious_cloudflare_captcha() {
 }
 
 #[test]
-fn is_suspicious_perimeter_x_challenge() {
+fn a_perimeterx_captcha_page_is_a_bot_challenge() {
     let html = padded_html(r#"<div id="px-captcha"></div>"#);
     let error = validate_response(StatusCode::OK, &html).unwrap_err();
     assert_eq!(error, QrawlError::BotChallenge("px-captcha"));
 }
 
 #[test]
-fn is_suspicious_reddit_js_challenge() {
+fn a_reddit_js_challenge_page_is_a_bot_challenge() {
     let html = padded_html(
         r#"<form hidden="" method="GET" action="/r/a/comments/b/c/"><input type="hidden" name="js_challenge" value="1"></form>"#,
     );
@@ -116,7 +116,7 @@ fn a_page_that_loads_the_perimeterx_sensor_is_not_a_challenge() {
 }
 
 #[test]
-fn is_suspicious_generic_captcha() {
+fn a_captcha_page_is_a_bot_challenge() {
     let html = padded_html("Please solve this captcha to verify you are a human");
     let error = validate_response(StatusCode::OK, &html).unwrap_err();
     assert_eq!(error, QrawlError::BotChallenge("verify you are a human"));
